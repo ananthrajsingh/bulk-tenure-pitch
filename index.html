@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bulk Tenure Tooltip — The Play</title>
+<style>
+  :root {
+    --paper: #ECEFF3;
+    --paper-deep: #E3E8EE;
+    --card: #FFFFFF;
+    --ink: #16202E;
+    --ink-soft: #4C586A;
+    --ink-faint: #8694A4;
+    --line: #DBE1E9;
+    --line-soft: #EBEEF2;
+    --teal: #16798E;
+    --teal-deep: #0F5C6D;
+    --teal-wash: #E4F0F2;
+    --slate: #9AA8B6;
+    --slate-wash: #EDF0F3;
+    --green: #2E7D5B;
+    --green-wash: #E4F1EA;
+    --amber: #B5821C;
+    --amber-wash: #F6EEDB;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px 96px; }
+  .measure { max-width: 680px; }
+
+  /* ---- Masthead / hero ---- */
+  .masthead { padding: 66px 0 44px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 0 0 22px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(34px, 6vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    margin: 0 0 22px;
+  }
+  h1 em { font-style: italic; color: var(--teal-deep); }
+  .dek {
+    font-size: 19px;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin: 0 0 36px;
+  }
+  .dek b { color: var(--ink); font-weight: 650; }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+    padding: 16px 18px;
+    border-top: 3px solid var(--teal);
+  }
+  .chip .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 7px;
+  }
+  .chip .head { font-weight: 700; font-size: 16px; margin: 0; color: var(--teal-deep); }
+  .chip .sub { font-size: 13px; color: var(--ink-soft); margin: 5px 0 0; line-height: 1.45; }
+
+  /* ---- Sections ---- */
+  section { padding: 54px 0 0; }
+  .step-head { display: flex; align-items: baseline; gap: 16px; margin: 0 0 8px; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 0.06em;
+    flex: none;
+    padding-top: 7px;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.14;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .sub-deck { color: var(--ink-soft); font-size: 16.5px; margin: 12px 0 0; }
+  p { margin: 18px 0; }
+  p.tight { margin: 12px 0; }
+  strong { font-weight: 650; }
+
+  /* ---- Split bar (the problem) ---- */
+  .splitbar-wrap { margin: 28px 0; }
+  .splitbar {
+    display: flex;
+    height: 46px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .splitbar .seg {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    color: #fff;
+    white-space: nowrap;
+    animation: grow 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    transform-origin: left;
+  }
+  .splitbar .found { background: linear-gradient(90deg, var(--teal-deep), var(--teal)); flex: 0 0 23%; }
+  .splitbar .missed { background: var(--slate); flex: 1; color: var(--ink); }
+  .splitbar-cap { font-family: var(--mono); font-size: 12px; color: var(--ink-faint); margin: 10px 0 0; letter-spacing: 0.02em; }
+
+  /* ---- Data panel + bars ---- */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 26px 28px; margin: 28px 0; }
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line-soft);
+    padding-bottom: 14px;
+  }
+  .panel-title .plat { color: var(--teal); }
+  .legend { display: flex; gap: 20px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); margin: 0 0 18px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+  .swatch.treat { background: var(--teal); }
+  .swatch.ctrl { background: var(--slate); }
+  .cmp { display: flex; flex-direction: column; gap: 22px; }
+  .cmp-group .cmp-name { font-size: 14px; font-weight: 650; margin: 0 0 10px; }
+  .bar-row { display: grid; grid-template-columns: 84px 1fr 56px; align-items: center; gap: 12px; margin: 0 0 8px; }
+  .bar-label { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); text-align: right; }
+  .bar-track { background: var(--paper-deep); border-radius: 2px; height: 22px; overflow: hidden; }
+  .bar-fill { height: 100%; width: var(--w); border-radius: 2px; transform-origin: left; animation: grow 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+  .bar-fill.treat { background: linear-gradient(90deg, var(--teal-deep), var(--teal)); }
+  .bar-fill.ctrl { background: var(--slate); }
+  .bar-val { font-family: var(--mono); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .delta { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 12.5px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .tag { font-weight: 700; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; }
+  .tag.pos { background: var(--green-wash); color: var(--green); }
+  .sig { color: var(--green); font-weight: 600; }
+
+  /* ---- credibility strip ---- */
+  .cred {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--card);
+    overflow: hidden;
+    margin: 28px 0;
+  }
+  .cred .cell { flex: 1 1 130px; padding: 16px 18px; border-right: 1px solid var(--line-soft); }
+  .cred .cell:last-child { border-right: none; }
+  .cred .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 6px; }
+  .cred .v { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  /* ---- code ---- */
+  .code {
+    background: #0F1B26;
+    color: #D5E2EA;
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin: 22px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code .c { color: #6E8595; }
+  .code .s { color: #8FD0C0; }
+  .code .k { color: #E6B95A; }
+
+  /* ---- feature matrix ---- */
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0; }
+  .feat { border: 1px solid var(--line); border-radius: 5px; background: var(--card); padding: 18px 20px; }
+  .feat h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--teal-deep); font-family: var(--mono); letter-spacing: 0.02em; }
+  .feat p { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+  .checklist { border: 1px solid var(--line); border-radius: 5px; background: var(--card); padding: 22px 26px; margin: 24px 0; }
+  .checklist .ch-title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 16px; }
+  .checklist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .checklist li { display: flex; gap: 12px; font-size: 14.5px; color: var(--ink-soft); line-height: 1.5; }
+  .checklist li .ck { color: var(--green); font-weight: 700; flex: none; }
+  .checklist li b { color: var(--ink); font-weight: 650; }
+
+  /* ---- playbook (dark) ---- */
+  .ask { background: var(--ink); color: #E7ECF1; border-radius: 6px; padding: 42px 38px; margin: 44px 0 0; }
+  .ask .eyebrow { color: #6FD0C2; }
+  .ask h2 { color: #fff; }
+  .ask p { color: #C4CEDA; }
+  .ask strong { color: #fff; }
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 6px; }
+  .loop .stepc { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; padding: 16px 16px 18px; }
+  .loop .n { font-family: var(--mono); font-size: 12px; font-weight: 700; color: #6FD0C2; margin: 0 0 8px; }
+  .loop .t { font-size: 14px; font-weight: 650; color: #fff; margin: 0 0 4px; line-height: 1.3; }
+  .loop .d { font-size: 12.5px; color: #9FAEBD; margin: 0; line-height: 1.45; }
+  .nextline { margin: 22px 0 0; font-size: 15.5px; color: #C4CEDA; }
+  .nextline b { color: #fff; }
+
+  /* ---- rigor callout ---- */
+  .callout {
+    border-left: 3px solid var(--amber);
+    background: var(--amber-wash);
+    padding: 18px 22px;
+    border-radius: 0 5px 5px 0;
+    margin: 44px 0 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .callout b { color: var(--ink); }
+
+  /* ---- credits ---- */
+  hr.rule { border: none; border-top: 1px solid var(--line); margin: 52px 0 0; }
+  .credits { padding: 30px 0 0; }
+  .credits .row { display: flex; flex-wrap: wrap; gap: 10px 36px; }
+  .credits .who { font-size: 15px; }
+  .credits .who .role { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); display: block; margin-bottom: 3px; }
+  .credits .who b { color: var(--ink); }
+  footer { padding: 30px 0 0; font-family: var(--mono); font-size: 12px; color: var(--ink-faint); letter-spacing: 0.02em; line-height: 1.8; }
+
+  a { color: var(--teal-deep); }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .feats { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr 1fr; }
+    .ask, .panel { padding-left: 20px; padding-right: 20px; }
+    .bar-row { grid-template-columns: 72px 1fr 52px; gap: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill, .splitbar .seg { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Case study · Renewal cart</p>
+    <h1>Turning a good feature into a <em>used</em> one.</h1>
+    <p class="dek">A genuinely useful cart feature was being missed by most users. A small, developer-led tooltip — built as a reusable library and proven with a live A/B test — lifted its adoption <b>~38% on both platforms</b>. Here's the play, and why it's worth running again.</p>
+
+    <div class="chips">
+      <div class="chip">
+        <p class="label">The outcome</p>
+        <p class="head">Adoption +38%</p>
+        <p class="sub">iOS and Android, statistically rock-solid.</p>
+      </div>
+      <div class="chip">
+        <p class="label">The asset</p>
+        <p class="head">A reusable Tooltip library</p>
+        <p class="sub">Drop-in on any screen, tunable without a release.</p>
+      </div>
+      <div class="chip">
+        <p class="label">The takeaway</p>
+        <p class="head">A repeatable playbook</p>
+        <p class="sub">Low adoption is a signal, not a verdict.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROBLEM -->
+  <section>
+    <div class="step-head">
+      <span class="kicker">The gap</span>
+      <h2>The feature was good. Discovery wasn't.</h2>
+    </div>
+    <p class="measure"><strong>Bulk Tenure</strong> lets a customer set the rental tenure for every item in their renewal cart in one move, instead of editing each one individually. The product team built it to take friction out of renewals — and for the people who found it, it did exactly that.</p>
+    <p class="measure tight">The catch: left to find it on their own, only about <strong>one in four</strong> did. Session recordings made the reason obvious — most users never registered the option and worked through their cart the long way. Nothing was broken. The feature was simply invisible.</p>
+
+    <div class="splitbar-wrap">
+      <div class="splitbar">
+        <div class="seg found">~1 in 4 found it</div>
+        <div class="seg missed">the rest worked the long way</div>
+      </div>
+      <p class="splitbar-cap">Organic discovery before the nudge (control group).</p>
+    </div>
+  </section>
+
+  <!-- INTERVENTION + RESULT -->
+  <section>
+    <div class="step-head">
+      <span class="kicker">The play</span>
+      <h2>One contextual nudge — measured properly.</h2>
+    </div>
+    <p class="sub-deck measure">We placed a tooltip on the tenure selector and shipped it behind an A/B test: half of users saw it, half didn't. The lift was immediate and consistent.</p>
+
+    <div class="panel">
+      <div class="panel-title"><span>Bulk-tenure adoption</span><span class="plat">Tooltip vs. control</span></div>
+      <div class="legend">
+        <span><i class="swatch treat"></i> Saw the tooltip</span>
+        <span><i class="swatch ctrl"></i> Did not</span>
+      </div>
+      <div class="cmp">
+        <div class="cmp-group">
+          <p class="cmp-name">iOS</p>
+          <div class="bar-row"><span class="bar-label">Tooltip</span><div class="bar-track"><div class="bar-fill treat" style="--w:30.3%"></div></div><span class="bar-val">30.3%</span></div>
+          <div class="bar-row"><span class="bar-label">Control</span><div class="bar-track"><div class="bar-fill ctrl" style="--w:22.0%"></div></div><span class="bar-val">22.0%</span></div>
+          <div class="delta"><span class="tag pos">+8.3 pp · +37.6%</span><span>z ≈ 8 ·</span><span class="sig">highly significant</span></div>
+        </div>
+        <div class="cmp-group">
+          <p class="cmp-name">Android</p>
+          <div class="bar-row"><span class="bar-label">Tooltip</span><div class="bar-track"><div class="bar-fill treat" style="--w:33.3%"></div></div><span class="bar-val">33.3%</span></div>
+          <div class="bar-row"><span class="bar-label">Control</span><div class="bar-track"><div class="bar-fill ctrl" style="--w:23.9%"></div></div><span class="bar-val">23.9%</span></div>
+          <div class="delta"><span class="tag pos">+9.4 pp · +39.4%</span><span>z ≈ 10 ·</span><span class="sig">highly significant</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cred">
+      <div class="cell"><p class="k">Released</p><p class="v">Jun 2</p></div>
+      <div class="cell"><p class="k">iOS</p><p class="v">v17.4</p></div>
+      <div class="cell"><p class="k">Android</p><p class="v">v11.50.0</p></div>
+      <div class="cell"><p class="k">Measured</p><p class="v">23 days</p></div>
+      <div class="cell"><p class="k">Users</p><p class="v">~16,600</p></div>
+    </div>
+  </section>
+
+  <!-- REUSABLE ASSET -->
+  <section>
+    <div class="step-head">
+      <span class="kicker">The asset</span>
+      <h2>We didn't build a tooltip. We built a tooltip system.</h2>
+    </div>
+    <p class="sub-deck measure">The nudge that moved these numbers is a reusable library — so the next feature that needs surfacing is a config object away, not a project.</p>
+
+    <div class="feats">
+      <div class="feat"><h4>Flexible</h4><p>Width, alignment, arrow direction, dismiss style (tap-anywhere or a button with custom text), show-count caps and cooldowns — all configurable per tooltip.</p></div>
+      <div class="feat"><h4>Fail-safe</h4><p>Every path catches its own errors and degrades to a silent no-op. It can never break the screen it lives on.</p></div>
+      <div class="feat"><h4>Remote-controlled</h4><p>Enable, disable, cap frequency, or even edit the copy from Remote Config — no app release required to tune it.</p></div>
+      <div class="feat"><h4>Measurable by default</h4><p>Emits shown / dismissed / skipped events out of the box. That instrumentation is exactly how this A/B test was read.</p></div>
+    </div>
+
+    <div class="checklist">
+      <p class="ch-title">Built for the messy cases</p>
+      <ul>
+        <li><span class="ck">✓</span><span><b>Anchor not rendered yet?</b> It waits for it — and skips cleanly if it never appears, so the queue never hangs.</span></li>
+        <li><span class="ck">✓</span><span><b>User scrolling?</b> The bubble follows the anchor and waits for the view to settle before showing, so it never chases a moving target.</span></li>
+        <li><span class="ck">✓</span><span><b>Anchor only half on screen?</b> It holds until the anchor is at least 50% visible, and hides the moment it scrolls away.</span></li>
+        <li><span class="ck">✓</span><span><b>Navigated away or backgrounded?</b> It cancels and cleans up after itself.</span></li>
+        <li><span class="ck">✓</span><span><b>Several tooltips on one screen?</b> Shown one at a time, in priority order, each with its own frequency cap and cooldown.</span></li>
+        <li><span class="ck">✓</span><span><b>Something unexpected throws?</b> It silently no-ops — the screen behaves exactly as if tooltips weren't there.</span></li>
+      </ul>
+    </div>
+
+    <p class="measure tight">And it stays tiny to adopt — integrating it on a new screen is just this:</p>
+    <div class="code"><span class="c">// Tag the anchor with a testTag, then drop the renderer in as a sibling.</span>
+TooltipRenderer(
+    tooltips = listOf(
+        TooltipConfig(
+            id = <span class="s">"bulk_tenure_tooltip"</span>,
+            anchorId = <span class="s">"bulk_tenure_selector"</span>,
+            title = <span class="s">"Choose Your Tenure"</span>,
+            body = <span class="s">"Select a longer tenure to save more on your monthly rent."</span>,
+        ),
+    ),
+    screenName = <span class="s">"renewal_summary"</span>,
+    tracker = EventsTooltipTracker(context),
+)</div>
+  </section>
+
+  <!-- PLAYBOOK / THE ASK -->
+  <div class="ask">
+    <p class="eyebrow">The part worth repeating</p>
+    <h2>A loop, not a one-off.</h2>
+    <p>The real win isn't one screen — it's that we now have both the method and the tooling to do this anywhere. The loop is simple and cheap to run:</p>
+    <div class="loop">
+      <div class="stepc"><p class="n">01</p><p class="t">Ship</p><p class="d">Launch the feature and let it run.</p></div>
+      <div class="stepc"><p class="n">02</p><p class="t">Watch behaviour</p><p class="d">Use recordings + analytics to see what people actually do.</p></div>
+      <div class="stepc"><p class="n">03</p><p class="t">Close the gap</p><p class="d">If it's good but unseen, add a lightweight, contextual nudge.</p></div>
+      <div class="stepc"><p class="n">04</p><p class="t">Prove it</p><p class="d">Validate with a clean A/B test before calling it a win.</p></div>
+    </div>
+    <p class="nextline"><b>Where it matters most:</b> the flows people run over and over. Repetition turns them into muscle memory — regulars move through on autopilot — so even a genuinely useful addition, or a whole redesign, can slip right past them. That's precisely where a contextual nudge keeps people oriented.</p>
+    <p class="nextline">Think a new <b>search</b> experience, or surfacing the essentials when we reshape a familiar flow — the <b>VAS options</b> and the handy <b>in-PLP cart</b> in the <b>UNLMTD</b> redesign — so a significant change never leaves long-time users feeling lost. The component is built; the next one is mostly copy and a config.</p>
+  </div>
+
+  <!-- SUBTLE RIGOR NOTE -->
+  <div class="callout measure">
+    <b>Measured honestly.</b> Adoption is the clean, statistically significant headline here. We also ran the full end-to-end conversion analysis so we wouldn't over-claim downstream impact — happy to walk anyone through that deeper breakdown on request.
+  </div>
+
+  <!-- CREDITS -->
+  <hr class="rule">
+  <div class="credits">
+    <div class="row">
+      <div class="who"><span class="role">Feature</span><b>Bulk Tenure</b> — Shishir Sharma &amp; the product team</div>
+      <div class="who"><span class="role">Tooltip library · iOS</span><b>Ankita Mondal</b></div>
+      <div class="who"><span class="role">Tooltip library · Android</span><b>Snigdha Sathyanathan</b></div>
+    </div>
+  </div>
+  <footer>
+    Bulk Tenure Tooltip A/B · adoption measured over 23 days from the Jun 2 release.
+  </footer>
+
+</div>
+
+</body>
+</html>
